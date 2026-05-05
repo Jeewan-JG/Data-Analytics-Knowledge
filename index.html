@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Analytics Knowledge System</title>
+<style>
+  :root {
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --accent: #0ea5e9;
+    --success: #059669;
+    --warning: #d97706;
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --border: #e2e8f0;
+    --text: #1e293b;
+    --text-muted: #64748b;
+    --code-bg: #1e293b;
+    --code-text: #e2e8f0;
+    --radius: 12px;
+    --shadow: 0 1px 3px rgba(0,0,0,.08), 0 4px 16px rgba(0,0,0,.06);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    font-size: 16px;
+  }
+
+  /* ── Layout ── */
+  .layout { display: flex; min-height: 100vh; }
+  .sidebar {
+    width: 280px; min-width: 280px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    position: sticky; top: 0; height: 100vh; overflow-y: auto;
+    padding: 24px 0;
+    box-shadow: 2px 0 8px rgba(0,0,0,.04);
+  }
+  .sidebar-logo {
+    padding: 0 20px 20px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+  .sidebar-logo h1 { font-size: 14px; font-weight: 700; color: var(--primary); line-height: 1.3; }
+  .sidebar-logo p { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+  .sidebar-nav a {
+    display: block; padding: 7px 20px;
+    font-size: 13px; color: var(--text-muted);
+    text-decoration: none; border-left: 3px solid transparent;
+    transition: all .15s;
+  }
+  .sidebar-nav a:hover { color: var(--primary); background: #eff6ff; border-left-color: var(--primary); }
+  .sidebar-nav .nav-section { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .8px; color: #94a3b8; padding: 14px 20px 4px; }
+  .sidebar-nav .nav-sub { padding-left: 32px; font-size: 12px; }
+
+  .main { flex: 1; max-width: 900px; padding: 48px 40px; }
+
+  /* ── Hero ── */
+  .hero {
+    background: linear-gradient(135deg, #1d4ed8 0%, #0ea5e9 100%);
+    color: #fff; border-radius: var(--radius); padding: 48px;
+    margin-bottom: 48px; position: relative; overflow: hidden;
+  }
+  .hero::after {
+    content: '📊'; font-size: 120px; position: absolute;
+    right: 32px; top: 50%; transform: translateY(-50%); opacity: .15;
+  }
+  .hero h1 { font-size: 32px; font-weight: 800; line-height: 1.2; }
+  .hero .subtitle { font-size: 16px; opacity: .9; margin-top: 10px; max-width: 500px; }
+  .hero .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .badge { background: rgba(255,255,255,.2); border-radius: 20px; padding: 4px 14px; font-size: 12px; font-weight: 600; }
+
+  /* ── TOC card ── */
+  .toc-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 32px; margin-bottom: 48px;
+    box-shadow: var(--shadow);
+  }
+  .toc-card h2 { font-size: 20px; margin-bottom: 20px; color: var(--primary); }
+  .toc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 32px; }
+  .toc-grid a {
+    display: flex; align-items: center; gap: 10px;
+    text-decoration: none; color: var(--text-muted);
+    font-size: 14px; padding: 6px 0; border-bottom: 1px solid var(--border);
+    transition: color .15s;
+  }
+  .toc-grid a:hover { color: var(--primary); }
+  .toc-grid a .num { font-size: 11px; font-weight: 700; color: var(--primary); min-width: 20px; }
+
+  /* ── Section cards ── */
+  .section-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 36px 40px;
+    margin-bottom: 32px; box-shadow: var(--shadow);
+  }
+  .section-header {
+    display: flex; align-items: center; gap: 14px;
+    margin-bottom: 28px; padding-bottom: 20px;
+    border-bottom: 2px solid var(--border);
+  }
+  .section-icon {
+    width: 44px; height: 44px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; flex-shrink: 0;
+  }
+  .section-header h2 { font-size: 22px; font-weight: 700; color: var(--text); }
+  .section-header .section-num { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+
+  h3 { font-size: 17px; font-weight: 700; margin: 28px 0 12px; color: var(--primary-dark); }
+  h4 { font-size: 15px; font-weight: 600; margin: 20px 0 8px; color: var(--text); }
+  p { margin-bottom: 14px; }
+  ul, ol { padding-left: 20px; margin-bottom: 14px; }
+  li { margin-bottom: 5px; }
+
+  /* ── Tables ── */
+  .table-wrap { overflow-x: auto; margin: 16px 0; border-radius: 8px; border: 1px solid var(--border); }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  thead { background: #f1f5f9; }
+  th { padding: 11px 14px; text-align: left; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .5px; color: var(--text-muted); border-bottom: 2px solid var(--border); }
+  td { padding: 10px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #f8fafc; }
+
+  /* ── Code ── */
+  pre {
+    background: var(--code-bg); color: var(--code-text);
+    border-radius: 8px; padding: 18px 20px; overflow-x: auto;
+    font-size: 13.5px; line-height: 1.6; margin: 14px 0;
+    position: relative;
+  }
+  pre .lang-label {
+    position: absolute; top: 8px; right: 12px;
+    font-size: 10px; font-weight: 700; text-transform: uppercase;
+    color: #64748b; letter-spacing: .6px;
+  }
+  code { font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace; }
+  p code, li code, td code {
+    background: #f1f5f9; color: #be185d;
+    padding: 2px 6px; border-radius: 4px; font-size: 13px;
+  }
+
+  /* ── Callout boxes ── */
+  .callout {
+    border-radius: 8px; padding: 16px 20px; margin: 16px 0;
+    border-left: 4px solid; font-size: 14px;
+  }
+  .callout-tip { background: #f0fdf4; border-color: var(--success); color: #14532d; }
+  .callout-info { background: #eff6ff; border-color: var(--primary); color: #1e3a5f; }
+  .callout-warn { background: #fffbeb; border-color: var(--warning); color: #78350f; }
+  .callout strong { font-weight: 700; }
+  .callout-tip::before { content: '✅ '; }
+  .callout-info::before { content: 'ℹ️ '; }
+  .callout-warn::before { content: '⚠️ '; }
+
+  /* ── Interview Q-card ── */
+  .q-card {
+    border: 1px solid var(--border); border-radius: 8px;
+    overflow: hidden; margin: 16px 0;
+  }
+  .q-card .q-header {
+    background: #f8fafc; padding: 12px 16px;
+    font-weight: 700; font-size: 14px; color: var(--text);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .q-card .q-header::before { content: 'Q'; font-size: 11px; background: var(--primary); color: #fff; border-radius: 4px; padding: 2px 7px; font-weight: 700; }
+  .q-card .q-body { padding: 14px 16px; font-size: 14px; }
+  .q-card .q-test { font-size: 12px; color: var(--text-muted); padding: 0 16px 12px; }
+  .q-card .q-test strong { color: var(--warning); }
+
+  /* ── Skill pills ── */
+  .skill-pills { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+  .pill { background: #eff6ff; color: var(--primary); border: 1px solid #bfdbfe; border-radius: 20px; padding: 3px 12px; font-size: 12px; font-weight: 600; }
+  .pill.green { background: #f0fdf4; color: var(--success); border-color: #bbf7d0; }
+  .pill.orange { background: #fffbeb; color: var(--warning); border-color: #fde68a; }
+
+  /* ── SQL roadmap table ── */
+  .roadmap-row-beginner td { border-left: 4px solid #22c55e; }
+  .roadmap-row-lower td { border-left: 4px solid var(--primary); }
+  .roadmap-row-intermediate td { border-left: 4px solid #8b5cf6; }
+  .roadmap-row-upper td { border-left: 4px solid #ef4444; }
+
+  /* ── Back to top ── */
+  .back-top { text-align: right; margin-top: 12px; }
+  .back-top a { font-size: 12px; color: var(--text-muted); text-decoration: none; }
+  .back-top a:hover { color: var(--primary); }
+
+  /* ── Mobile ── */
+  @media(max-width:768px){
+    .sidebar { display: none; }
+    .main { padding: 24px 16px; }
+    .hero { padding: 28px 24px; }
+    .hero h1 { font-size: 24px; }
+    .toc-grid { grid-template-columns: 1fr; }
+    .section-card { padding: 24px 20px; }
+    pre { font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="layout">
+
+<!-- ══ SIDEBAR ══ -->
+<nav class="sidebar" aria-label="Document navigation">
+  <div class="sidebar-logo">
+    <h1>Data Analytics<br>Knowledge System</h1>
+    <p>Enhanced Learning Reference</p>
+  </div>
+  <div class="sidebar-nav">
+    <div class="nav-section">Contents</div>
+    <a href="#toc">📋 Table of Contents</a>
+    <a href="#sec1">1. Foundations</a>
+    <a href="#sec2">2. SMART Questions</a>
+    <a href="#sec3">3. Prepare Data</a>
+    <a href="#sec4">4. Clean Data</a>
+    <a href="#sec5">5. SQL Analysis</a>
+    <a href="#sec5-filters" class="nav-sub">↳ Filtering & WHERE</a>
+    <a href="#sec5-joins" class="nav-sub">↳ JOINs</a>
+    <a href="#sec5-window" class="nav-sub">↳ Window Functions</a>
+    <a href="#sec5-cte" class="nav-sub">↳ CTEs</a>
+    <a href="#sec5-advanced" class="nav-sub">↳ Advanced SQL</a>
+    <a href="#sec6">6. Visualization</a>
+    <a href="#sec7">7. R Programming</a>
+    <a href="#sec8">8. Capstone Project</a>
+    <a href="#sec9">9. Career & Interview</a>
+    <div class="nav-section">Appendices</div>
+    <a href="#appA">A. Advanced SQL Q&A</a>
+    <a href="#appB">B. Core SQL Q&A</a>
+    <a href="#appC">C. Excel Q&A</a>
+    <a href="#appD">D. Statistics Q&A</a>
+  </div>
+</nav>
+
+<!-- ══ MAIN ══ -->
+<main class="main" id="top">
+
+  <!-- Hero -->
+  <div class="hero">
+    <h1>Data Analytics Knowledge System</h1>
+    <p class="subtitle">Your complete reference for learning, revision, interview preparation, and portfolio development as a data analyst.</p>
+    <div class="badges">
+      <span class="badge">SQL</span>
+      <span class="badge">Excel</span>
+      <span class="badge">Data Cleaning</span>
+      <span class="badge">Visualization</span>
+      <span class="badge">Statistics</span>
+      <span class="badge">Interview Prep</span>
+      <span class="badge">R Programming</span>
+    </div>
+  </div>
+
+  <!-- TOC -->
+  <div class="toc-card" id="toc">
+    <h2>📋 Table of Contents</h2>
+    <div class="toc-grid">
+      <a href="#sec1"><span class="num">1</span> Foundations: Data, Data, Everywhere</a>
+      <a href="#sec2"><span class="num">2</span> Ask SMART Questions</a>
+      <a href="#sec3"><span class="num">3</span> Prepare Data for Exploration</a>
+      <a href="#sec4"><span class="num">4</span> Process: Dirty to Clean</a>
+      <a href="#sec5"><span class="num">5</span> Analyze Data with SQL</a>
+      <a href="#sec6"><span class="num">6</span> Share Data: Visualization</a>
+      <a href="#sec7"><span class="num">7</span> Data Analysis with R</a>
+      <a href="#sec8"><span class="num">8</span> Capstone Project Guide</a>
+      <a href="#sec9"><span class="num">9</span> Career &amp; Job Preparation</a>
+      <a href="#appA"><span class="num">A</span> Appendix: Advanced SQL Q&amp;A</a>
+      <a href="#appB"><span class="num">B</span> Appendix: Core SQL Q&amp;A</a>
+      <a href="#appC"><span class="num">C</span> Appendix: Excel Q&amp;A</a>
+      <a href="#appD"><span class="num">D</span> Appendix: Statistics Q&amp;A</a>
+    </div>
+  </div>
+
+  <!-- ══ SECTION 1 ══ -->
+  <div class="section-card" id="sec1">
+    <div class="section-header">
+      <div class="section-icon" style="background:#eff6ff">🔢</div>
+      <div>
+        <div class="section-num">Section 1</div>
+        <h2>Foundations: Data, Data, Everywhere</h2>
+      </div>
+    </div>
+
+    <h3>1.1 What is Data?</h3>
+    <p>Data is raw information that can be collected, stored, cleaned, analyzed, and used to make decisions. On its own, data is just numbers and text. It becomes valuable when it answers a clear question or solves a real problem.</p>
+    <p>Think of a retail shop: every sale receipt, customer name, product returned, and delivery timestamp is raw data. When analyzed together, that data can reveal which products are most profitable or which delivery routes cause the most delays.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Concept</th><th>Meaning</th><th>Practical Example</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Qualitative data</strong></td><td>Describes categories or qualities — cannot be calculated</td><td>Customer satisfaction: happy, neutral, unhappy</td></tr>
+          <tr><td><strong>Quantitative data</strong></td><td>Numerical data used for calculations and comparisons</td><td>Sales revenue: £1,200; Customer age: 34; Orders: 5</td></tr>
+          <tr><td><strong>Structured data</strong></td><td>Organized in rows and columns with a fixed schema</td><td>A spreadsheet, SQL database table, CSV file</td></tr>
+          <tr><td><strong>Unstructured data</strong></td><td>Not organized in a fixed table — harder to query directly</td><td>Emails, PDFs, social media posts, customer reviews, images</td></tr>
+          <tr><td><strong>Semi-structured data</strong></td><td>Has some structure but not fully tabular</td><td>JSON from an API, XML files, log files</td></tr>
+          <tr><td><strong>Dataset</strong></td><td>A collection of related data records</td><td>A table of 10,000 customer orders for 2026</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>1.2 Analytics Tools Ecosystem</h3>
+    <p>Different tools suit different tasks. Knowing when to use each tool is part of being an effective analyst.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Tool</th><th>Best For</th><th>Limitations</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Spreadsheets</strong> (Excel, Google Sheets)</td><td>Small/medium datasets, quick formulas, pivot tables, sharing with non-technical stakeholders</td><td>Slows down with 100k+ rows; manual errors creep in; hard to audit</td></tr>
+          <tr><td><strong>SQL</strong> (BigQuery, PostgreSQL, Snowflake)</td><td>Large structured datasets, combining tables, scalable queries, production analysis</td><td>Requires a database connection and query writing skills</td></tr>
+          <tr><td><strong>Python / R</strong></td><td>Statistical modeling, automation, machine learning, large-scale data wrangling</td><td>Requires programming knowledge; setup overhead</td></tr>
+          <tr><td><strong>Tableau / Power BI</strong></td><td>Interactive dashboards, storytelling, executive-facing reports</td><td>Licensing cost; limited custom logic without scripting</td></tr>
+          <tr><td><strong>Looker Studio</strong></td><td>Free dashboards connected to Google products and BigQuery</td><td>Less powerful than Tableau; fewer visualization types</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>1.3 File Organization and Version Control</h3>
+    <p>Good file organization prevents confusion, lost work, and incorrect analysis. A consistent folder structure also makes projects easier to hand over to colleagues or show in a portfolio.</p>
+    <pre><code>project_name/
+├── 01_raw_data/         ← Original data — NEVER edit this
+├── 02_cleaned_data/     ← Cleaned copies created from raw
+├── 03_analysis/         ← SQL scripts, Python notebooks, Excel models
+├── 04_visualizations/   ← Charts, Tableau workbooks, dashboards
+└── 05_final_report/     ← Final deliverables sent to stakeholders</code></pre>
+
+    <div class="callout callout-tip">
+      <strong>Best Practices:</strong> Use descriptive file names like <code>sales_2026_q1_raw.csv</code> instead of <code>data1.csv</code>. Never overwrite raw data — always create a cleaned copy. Keep a changelog recording what changed, why, and when.
+    </div>
+    <div class="back-top"><a href="#top">↑ Back to top</a></div>
+  </div>
+
+  <!-- ══ SECTION 2 ══ -->
+  <div class="section-card" id="sec2">
+    <div class="section-header">
+      <div class="section-icon" style="background:#f0fdf4">❓</div>
+      <div>
+        <div class="section-num">Section 2</div>
+        <h2>Ask Questions to Make Data-Driven Decisions</h2>
+      </div>
+    </div>
+
+    <h3>2.1 The Data Analysis Process (6 Phases)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Phase</th><th>What You Do</th><th>Example</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Ask</strong></td><td>Define the business problem and stakeholder need</td><td>"Why did sales drop 15% in Q2?"</td></tr>
+          <tr><td><strong>Prepare</strong></td><td>Collect and organize the correct data</td><td>Pull order data, returns data, and traffic data for Q2</td></tr>
+          <tr><td><strong>Process</strong></td><td>Clean and validate the data</td><td>Remove duplicates, fix date formats, handle NULLs</td></tr>
+          <tr><td><strong>Analyze</strong></td><td>Find patterns, trends, and answers</td><td>SQL queries, pivot tables, summary statistics</td></tr>
+          <tr><td><strong>Share</strong></td><td>Communicate results clearly</td><td>Dashboard, slide deck, written report</td></tr>
+          <tr><td><strong>Act</strong></td><td>Support decisions and measure outcomes</td><td>Recommend a campaign change; track results next quarter</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>2.2 SMART Questions</h3>
+    <p>Good analytical questions are SMART. Vague questions lead to vague answers — and vague answers don't drive decisions.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Letter</th><th>Meaning</th><th>Example</th></tr></thead>
+        <tbody>
+          <tr><td><strong>S</strong> — Specific</td><td>Focuses on a single topic or outcome</td><td>Which product category had the highest return rate in Q1?</td></tr>
+          <tr><td><strong>M</strong> — Measurable</td><td>Can be answered with data and numbers</td><td>How much did revenue change month over month?</td></tr>
+          <tr><td><strong>A</strong> — Action-oriented</td><td>Leads to a decision or next step</td><td>What change would reduce late deliveries by 10%?</td></tr>
+          <tr><td><strong>R</strong> — Relevant</td><td>Directly supports the business goal</td><td>Does this question help reduce customer churn?</td></tr>
+          <tr><td><strong>T</strong> — Time-bound</td><td>Has a clear time period</td><td>What happened between January and March 2026?</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout callout-warn">
+      <strong>Weak question:</strong> "Why are sales bad?"<br>
+      <strong>SMART question:</strong> "Why did sales drop by 15% in London stores during Q2 2026 compared to Q1 2026, and which product categories contributed most?"
+    </div>
+
+    <h3>2.3 Types of Analytics Questions</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Type</th><th>Purpose</th><th>Example</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Descriptive</strong></td><td>What happened?</td><td>What were total sales by region last month?</td></tr>
+          <tr><td><strong>Diagnostic</strong></td><td>Why did it happen?</td><td>Why did customer complaints increase in March?</td></tr>
+          <tr><td><strong>Predictive</strong></td><td>What might happen next?</td><td>Which customers are at risk of churning next month?</td></tr>
+          <tr><td><strong>Prescriptive</strong></td><td>What should we do?</td><td>Which marketing channel should receive more budget?</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="back-top"><a href="#top">↑ Back to top</a></div>
+  </div>
+
+  <!-- ══ SECTION 3 ══ -->
+  <div class="section-card" id="sec3">
+    <div class="section-header">
+      <div class="section-icon" style="background:#fefce8">📁</div>
+      <div>
+        <div class="section-num">Section 3</div>
+        <h2>Prepare Data for Exploration</h2>
+      </div>
+    </div>
+
+    <h3>3.1 Data Validation</h3>
+    <p>Validation checks whether data follows expected rules <em>before</em> analysis begins. Catching errors early saves significant time and prevents incorrect conclusions.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Validation Type</th><th>Purpose</th><th>Example</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Data type</strong></td><td>Ensures the value is the correct data type</td><td>Age must be a number, not text like "twenty"</td></tr>
+          <tr><td><strong>Range</strong></td><td>Ensures values fall within valid bounds</td><td>Discount must be between 0% and 100%</td></tr>
+          <tr><td><strong>Format</strong></td><td>Checks that data follows a pattern</td><td>Email must contain @ and a domain; dates in YYYY-MM-DD</td></tr>
+          <tr><td><strong>Consistency</strong></td><td>Checks that values are standardized</td><td>"UK", "U.K.", "United Kingdom" → should all be "UK"</td></tr>
+          <tr><td><strong>Cross-field</strong></td><td>Checks relationships between fields</td><td>Delivery date cannot be earlier than order date</td></tr>
+          <tr><td><strong>Completeness</strong></td><td>Checks for required fields</td><td>Every order must have a customer_id</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>3.2 Data Sources and Ethics</h3>
+    <div class="skill-pills">
+      <span class="pill">Primary Data</span>
+      <span class="pill">Secondary Data</span>
+      <span class="pill">Internal Data</span>
+      <span class="pill">External Data</span>
+      <span class="pill orange">PII — Handle with Care</span>
+    </div>
+    <p><strong>Primary data</strong> is collected directly for the current purpose (e.g., running your own customer survey). <strong>Secondary data</strong> was collected by someone else (e.g., government census data). <strong>Internal data</strong> comes from inside your organization; <strong>external data</strong> comes from outside sources.</p>
+    <p>Personally identifiable information (PII) — such as names, email addresses, phone numbers, and medical records — must always be handled according to relevant regulations (e.g., GDPR in the UK and EU).</p>
+    <div class="callout callout-tip">
+      <strong>A good data source is:</strong> Reliable, Original, Comprehensive, Current, and Cited (ROCCC).
+    </div>
+
+    <h3>3.3 Useful Spreadsheet Preparation Functions</h3>
+    <p>Before analyzing, use these functions to explore and validate your data in Excel or Google Sheets.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Function</th><th>Purpose</th><th>Example</th></tr></thead>
+        <tbody>
+          <tr><td><code>VLOOKUP</code></td><td>Find a matching value in another table by searching the first column</td><td><code>=VLOOKUP(A2, Customers!A:B, 2, FALSE)</code> → finds customer name by ID</td></tr>
+          <tr><td><code>XLOOKUP</code></td><td>Modern, flexible replacement for VLOOKUP — can search left or right</td><td><code>=XLOOKUP(A2, Customers!A:A, Customers!B:B)</code></td></tr>
+          <tr><td><code>INDEX/MATCH</code></td><td>More powerful than VLOOKUP — works in any direction</td><td><code>=INDEX(B:B, MATCH(A2, A:A, 0))</code></td></tr>
+          <tr><td><code>COUNTIF</code></td><td>Count cells that match a condition</td><td><code>=COUNTIF(A:A,"London")</code> → count rows where city is London</td></tr>
+          <tr><td><code>SUMIF</code></td><td>Sum values where a condition is met</td><td><code>=SUMIF(B:B,"completed",C:C)</code> → sum amounts for completed orders</td></tr>
+          <tr><td><code>IF</code></td><td>Return one result if true, another if false</td><td><code>=IF(B2&gt;1000,"High","Low")</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="back-top"><a href="#top">↑ Back to top</a></div>
+  </div>
+
+  <!-- ══ SECTION 4 ══ -->
+  <div class="section-card" id="sec4">
+    <div class="section-header">
+      <div class="section-icon" style="background:#fff7ed">🧹</div>
+      <div>
+        <div class="section-num">Section 4</div>
+        <h2>Process Data: From Dirty to Clean</h2>
+      </div>
+    </div>
+
+    <h3>4.1 What is Dirty Data?</h3>
+    <p>Dirty data contains errors, inconsistencies, or missing values that could lead to incorrect analysis. Every analyst encounters dirty data — the skill is knowing how to identify and fix it systematically.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Issue</th><th>Meaning</th><th>Example</th><th>Fix</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Missing data</strong></td><td>A value is blank or NULL</td><td>Customer age field is empty</td><td>Remove row, impute with average, or label as "Unknown"</td></tr>
+          <tr><td><strong>Duplicate data</strong></td><td>Same record appears more than once</td><td>Order ID 5001 appears twice</td><td>Confirm it is truly a duplicate, then remove</td></tr>
+          <tr><td><strong>Inconsistent data</strong></td><td>Same value written different ways</td><td>"London", "LDN", "london"</td><td>Standardize to one agreed format</td></tr>
+          <tr><td><strong>Incorrect data</strong></td><td>Value is factually wrong</td><td>Delivery date before order date</td><td>Validate against source or business rules</td></tr>
+          <tr><td><strong>Outdated data</strong></td><td>No longer current or relevant</td><td>Old job title; inactive customer</td><td>Refresh from trusted source</td></tr>
+          <tr><td><strong>Extra whitespace</strong></td><td>Invisible characters cause mismatch</td><td>" London" ≠ "London"</td><td>Use TRIM() in spreadsheets or LTRIM/RTRIM in SQL</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>4.2 Handling Missing Data</h3>
+    <p>There is no single correct approach — the right method depends on the context:</p>
+    <ul>
+      <li><strong>Remove the row</strong> — only if the missing value is in a key field and the row count is small relative to the dataset</li>
+      <li><strong>Impute with mean/median</strong> — reasonable for numerical fields where the missing value is likely near the average</li>
+      <li><strong>Label as "Unknown"</strong> — best for categorical fields where the absence of data is itself meaningful</li>
+      <li><strong>Leave as NULL</strong> — sometimes the correct choice; SQL can handle NULLs explicitly in aggregations</li>
+    </ul>
+
+    <h3>4.3 Cleaning in SQL: Practical Examples</h3>
+    <p><strong>Find duplicate emails:</strong></p>
+    <pre><code class="sql">SELECT email, COUNT(*) AS occurrences
+FROM customers
+GROUP BY email
+HAVING COUNT(*) > 1;</code><span class="lang-label">SQL</span></pre>
+
+    <p><strong>Remove duplicates — keep only the first occurrence:</strong></p>
+    <pre><code class="sql">WITH ranked AS (
+  SELECT *,
+         ROW_NUMBER() OVER (PARTITION BY email ORDER BY customer_id) AS rn
+  FROM customers
+)
+SELECT *
+FROM ranked
+WHERE rn = 1;</code><span class="lang-label">SQL</span></pre>
+
+    <p><strong>Standardize inconsistent text values:</strong></p>
+    <pre><code class="sql">UPDATE customers
+SET country = 'UK'
+WHERE country IN ('United Kingdom', 'U.K.', 'uk', 'GB', 'Great Britain');</code><span class="lang-label">SQL</span></pre>
+
+    <p><strong>Replace NULLs with a default value:</strong></p>
+    <pre><code class="sql">SELECT customer_id,
+       COALESCE(city, 'Unknown') AS city,
+       COALESCE(age, 0) AS age
+FROM customers;</code><span class="lang-label">SQL</span></pre>
+
+    <h3>4.4 Cleaning in Spreadsheets: Key Functions</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Function</th><th>Purpose</th><th>Example</th></tr></thead>
+        <tbody>
+          <tr><td><code>TRIM</code></td><td>Removes leading, trailing, and extra internal spaces</td><td><code>=TRIM(A2)</code> — cleans " London " → "London"</td></tr>
+          <tr><td><code>PROPER</code></td><td>Capitalizes first letter of each word</td><td><code>=PROPER(A2)</code> — "john smith" → "John Smith"</td></tr>
+          <tr><td><code>UPPER / LOWER</code></td><td>Standardizes case</td><td><code>=UPPER(A2)</code> — "london" → "LONDON"</td></tr>
+          <tr><td><code>LEN</code></td><td>Counts characters — useful to spot unexpected values</td><td><code>=LEN(A2)</code> — a postcode should be 6–8 chars</td></tr>
+          <tr><td><code>ISNUMBER / ISTEXT</code></td><td>Validates data type</td><td><code>=ISNUMBER(B2)</code> — check salary field is numeric</td></tr>
+          <tr><td><code>SUBSTITUTE</code></td><td>Replaces text within a cell</td><td><code>=SUBSTITUTE(A2,"U.K.","UK")</code></td></tr>
+          <tr><td><code>CONCAT</code></td><td>Joins text values</td><td><code>=CONCAT(A2," ",B2)</code> — joins first and last names</td></tr>
+          <tr><td><code>LEFT / RIGHT / MID</code></td><td>Extracts part of a text string</td><td><code>=LEFT(A2,3)</code> — extracts first 3 characters</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout callout-info">
+      <strong>Documentation matters:</strong> Always record what you cleaned, why, and when. A changelog makes your analysis reproducible and auditable — important for portfolio projects and real work.
+    </div>
+    <div class="back-top"><a href="#top">↑ Back to top</a></div>
+  </div>
+
+  <!-- ══ SECTION 5 ══ -->
+  <div class="section-card" id="sec5">
+    <div class="section-header">
+      <div class="section-icon" style="background:#f5f3ff">🗄️</div>
+      <div>
+        <div class="section-num">Section 5</div>
+        <h2>Analyze Data with SQL</h2>
+      </div>
+    </div>
+
+    <h3>5.1 SQL Learning Roadmap</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Level</th><th>Skills</th><th>What You Can Do</th></tr></thead>
+        <tbody>
+          <tr class="roadmap-row-beginner"><td><strong>Beginner</strong></td><td>SELECT, FROM, WHERE, ORDER BY, LIMIT</td><td>Filter and sort rows from one table</td></tr>
+          <tr class="roadmap-row-lower"><td><strong>Lower Intermediate</strong></td><td>JOIN, GROUP BY, HAVING, CASE, DISTINCT</td><td>Combine tables, summarize data, create categories</td></tr>
+          <tr class="roadmap-row-intermediate"><td><strong>Intermediate</strong></td><td>CTEs, subqueries, window functions, date &amp; string functions</td><td>Multi-step analysis preserving row-level detail</td></tr>
+          <tr class="roadmap-row-upper"><td><strong>Upper Intermediate</strong></td><td>Indexes, query plans, partitioning, MERGE, temp tables</td><td>Optimize queries for production environments</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>5.2 Reference Tables Used in SQL Examples</h3>
+    <p>All SQL examples in this document use the following sample tables:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th colspan="3">customers</th></tr><tr><th>customer_id</th><th>name</th><th>city</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Amina</td><td>London</td></tr>
+          <tr><td>2</td><td>John</td><td>Manchester</td></tr>
+          <tr><td>3</td><td>Sara</td><td>London</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th colspan="5">orders</th></tr><tr><th>order_id</th><th>customer_id</th><th>order_date</th><th>amount</th><th>status</th></tr></thead>
+        <tbody>
+          <tr><td>101</td><td>1</td><td>2026-01-05</td><td>120</td><td>completed</td></tr>
+          <tr><td>102</td><td>1</td><td>2026-02-10</td><td>200</td><td>completed</td></tr>
+          <tr><td>103</td><td>2</td><td>2026-02-15</td><td>80</td><td>returned</td></tr>
+          <tr><td>104</td><td>3</td><td>2026-03-01</td><td>300</td><td>completed</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th colspan="5">employees</th></tr><tr><th>employee_id</th><th>name</th><th>department</th><th>salary</th><th>manager_id</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Lina</td><td>Sales</td><td>35000</td><td>NULL</td></tr>
+          <tr><td>2</td><td>Omar</td><td>Sales</td><td>28000</td><td>1</td></tr>
+          <tr><td>3</td><td>Mei</td><td>IT</td><td>45000</td><td>NULL</td></tr>
+          <tr><td>4</td><td>Noor</td><td>IT</td><td>40000</td><td>3</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="sec5-filters">5.3 SELECT, WHERE, and Filtering</h3>
+    <p><code>SELECT</code> chooses which columns to return. <code>WHERE</code> filters rows <em>before</em> any grouping or aggregation.</p>
+    <pre><code class="sql">SELECT customer_id, amount
+FROM orders
+WHERE amount > 100
+ORDER BY amount DESC;</code><span class="lang-label">SQL</span></pre>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Operator</th><th>Purpose</th><th>Example</th></tr></thead>
+        <tbody>
+          <tr><td><code>=, &gt;, &lt;, &gt;=, &lt;=</code></td><td>Basic comparisons</td><td><code>WHERE amount &gt;= 100</code></td></tr>
+          <tr><td><code>BETWEEN</code></td><td>Value within a range (inclusive)</td><td><code>WHERE amount BETWEEN 100 AND 300</code></td></tr>
+          <tr><td><code>IN</code></td><td>Match one of several values</td><td><code>WHERE status IN ('completed','returned')</code></td></tr>
+          <tr><td><code>LIKE</code></td><td>Pattern matching (% = any chars, _ = one char)</td><td><code>WHERE name LIKE 'A%'</code> — names starting with A</td></tr>
+          <tr><td><code>IS NULL</code></td><td>Find missing values</td><td><code>WHERE manager_id IS NULL</code></td></tr>
+          <tr><td><code>AND / OR / NOT</code></td><td>Combine or negate conditions</td><td><code>WHERE city='London' AND amount&gt;100</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>5.4 GROUP BY and HAVING</h3>
+    <p><code>GROUP BY</code> summarizes rows into groups. <code>HAVING</code> filters the results <em>after</em> grouping — you cannot use <code>WHERE</code> to filter aggregated values.</p>
+    <pre><code class="sql">SELECT customer_id,
+       COUNT(*) AS total_orders,
+       SUM(amount) AS total_spent
+FROM orders
+GROUP BY customer_id
+HAVING SUM(amount) > 200;</code><span class="lang-label">SQL</span></pre>
+    <div class="callout callout-info">
+      <strong>Key rule:</strong> Use <code>WHERE</code> to filter rows before grouping. Use <code>HAVING</code> to filter groups after aggregation. Example: <code>WHERE status = 'completed'</code> then <code>HAVING SUM(amount) &gt; 500</code>.
+    </div>
+
+    <h3 id="sec5-joins">5.5 JOINs</h3>
+    <p>JOINs combine data from multiple tables using a shared key column (usually a primary key and foreign key relationship).</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Join Type</th><th>Returns</th><th>Use Case</th></tr></thead>
+        <tbody>
+          <tr><td><strong>INNER JOIN</strong></td><td>Only rows that match in both tables</td><td>Customers who placed at least one order</td></tr>
+          <tr><td><strong>LEFT JOIN</strong></td><td>All left-table rows + matches from right (NULLs if no match)</td><td>All customers, including those with no orders</td></tr>
+          <tr><td><strong>RIGHT JOIN</strong></td><td>All right-table rows + matches from left</td><td>Less common; depends on table design</td></tr>
+          <tr><td><strong>FULL OUTER JOIN</strong></td><td>All rows from both tables; NULLs where no match</td><td>Find unmatched records on either side</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <pre><code class="sql">-- All customers and their orders (customers with no orders also appear)
+SELECT c.name, o.order_id, o.amount, o.status
+FROM customers c
+LEFT JOIN orders o
+  ON c.customer_id = o.customer_id;</code><span class="lang-label">SQL</span></pre>
+
+    <h3>5.6 CASE Statements</h3>
+    <p><code>CASE</code> creates conditional categories inside a query — similar to an IF statement in a spreadsheet.</p>
+    <pre><code class="sql">SELECT order_id, amount,
+       CASE
+         WHEN amount >= 250 THEN 'High Value'
+         WHEN amount >= 100 THEN 'Medium Value'
+         ELSE 'Low Value'
+       END AS order_band
+FROM orders;</code><span class="lang-label">SQL</span></pre>
+    <p>This is useful for segmenting customers, labeling data, or creating new categories without changing the underlying table.</p>
+
+    <h3>5.7 Subqueries</h3>
+    <p>A subquery is a query nested inside another query. Use it when you need one result to filter or calculate another.</p>
+    <pre><code class="sql">-- Find customers who placed orders over £150
+SELECT name
+FROM customers
+WHERE customer_id IN (
+  SELECT customer_id
+  FROM orders
+  WHERE amount > 150
+);</code><span class="lang-label">SQL</span></pre>
+    <div class="callout callout-warn">
+      <strong>Performance tip:</strong> A non-correlated subquery runs once and is efficient. A correlated subquery (which references the outer query) can run once per row and may be slow on large tables. Prefer CTEs or JOINs where possible.
+    </div>
+
+    <h3 id="sec5-cte">5.8 CTEs: Common Table Expressions</h3>
+    <p>A CTE creates a named temporary result set within a query. Think of it as giving a subquery a readable name. CTEs improve readability and are ideal for multi-step analysis.</p>
+    <pre><code class="sql">WITH customer_totals AS (
+  SELECT customer_id,
+         SUM(amount) AS total_spent,
+         COUNT(*) AS order_count
+  FROM orders
+  GROUP BY customer_id
+)
+SELECT c.name, ct.total_spent, ct.order_count
+FROM customer_totals ct
+JOIN customers c ON ct.customer_id = c.customer_id
+WHERE ct.total_spent > 200
+ORDER BY ct.total_spent DESC;</code><span class="lang-label">SQL</span></pre>
+    <div class="callout callout-tip">
+      <strong>CTE vs Subquery:</strong> Both can produce the same results. CTEs are preferred when the logic is complex or reused. Some databases optimize CTEs differently — always check execution plans for large datasets.
+    </div>
+
+    <h3 id="sec5-window">5.9 Window Functions</h3>
+    <p>Window functions calculate across related rows while preserving the original row-level detail. This is the key difference from <code>GROUP BY</code>, which collapses rows into one per group.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Function</th><th>Purpose</th><th>Common Use</th></tr></thead>
+        <tbody>
+          <tr><td><code>ROW_NUMBER()</code></td><td>Assigns a unique sequential number</td><td>Remove duplicates by keeping rn = 1</td></tr>
+          <tr><td><code>RANK()</code></td><td>Ranks with gaps after ties (1,1,3)</td><td>Top N with ties handled explicitly</td></tr>
+          <tr><td><code>DENSE_RANK()</code></td><td>Ranks without gaps (1,1,2)</td><td>Find 2nd highest salary even with ties</td></tr>
+          <tr><td><code>LAG(col, n)</code></td><td>Returns value from n rows before</td><td>Compare current month to previous month</td></tr>
+          <tr><td><code>LEAD(col, n)</code></td><td>Returns value from n rows ahead</td><td>Forecast or look-ahead comparisons</td></tr>
+          <tr><td><code>SUM() OVER()</code></td><td>Running or partitioned totals</td><td>Cumulative revenue by month</td></tr>
+          <tr><td><code>AVG() OVER()</code></td><td>Moving or partitioned averages</td><td>Department salary benchmark on each row</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <pre><code class="sql">-- Show each employee's salary alongside their department average
+SELECT employee_id, name, department, salary,
+       ROUND(AVG(salary) OVER (PARTITION BY department), 2) AS dept_avg_salary,
+       salary - AVG(salary) OVER (PARTITION BY department) AS diff_from_avg
+FROM employees
+ORDER BY department, salary DESC;</code><span class="lang-label">SQL</span></pre>
+    <p>This query shows every employee row — <code>GROUP BY department</code> would collapse this to one row per department and lose individual employee details.</p>
+
+    <h3 id="sec5-advanced">5.10 Advanced SQL: Pivoting Without PIVOT</h3>
+    <p>You can turn rows into columns using conditional aggregation — works in all major SQL databases.</p>
+    <pre><code class="sql">SELECT customer_id,
+       SUM(CASE WHEN month = 'Jan' THEN sales ELSE 0 END) AS Jan_Sales,
+       SUM(CASE WHEN month = 'Feb' THEN sales ELSE 0 END) AS Feb_Sales,
+       SUM(CASE WHEN month = 'Mar' THEN sales ELSE 0 END) AS Mar_Sales
+FROM monthly_sales
+GROUP BY customer_id;</code><span class="lang-label">SQL</span></pre>
+
+    <h3>5.11 Recursive CTEs for Hierarchy</h3>
+    <p>Recursive CTEs handle data that references itself — such as employee-manager relationships, folder structures, or product categories.</p>
+    <pre><code class="sql">WITH RECURSIVE employee_tree AS (
+  -- Base case: top-level managers (no manager above them)
+  SELECT employee_id, name, manager_id, 1 AS level
+  FROM employees
+  WHERE manager_id IS NULL
+
+  UNION ALL
+
+  -- Recursive step: add employees who report to previous level
+  SELECT e.employee_id, e.name, e.manager_id, et.level + 1
+  FROM employees e
+  JOIN employee_tree et ON e.manager_id = et.employee_id
+)
+SELECT level, name, employee_id, manager_id
+FROM employee_tree
+ORDER BY level, manager_id;</code><span class="lang-label">SQL</span></pre>
+
+    <h3>5.12 MERGE / UPSERT</h3>
+    <p><code>MERGE</code> is used when you want to insert a row if it doesn't exist or update it if it does — in a single atomic statement. Common in data warehouse loading.</p>
+    <pre><code class="sql">MERGE INTO customers AS target
+USING new_customers AS source
+  ON target.customer_id = source.customer_id
+WHEN MATCHED THEN
+  UPDATE SET target.city = source.city,
+             target.name = source.name
+WHEN NOT MATCHED THEN
+  INSERT (customer_id, name, city)
+  VALUES (source.customer_id, source.name, source.city);</code><span class="lang-label">SQL</span></pre>
+
+    <h3>5.13 Indexing and Performance</h3>
+    <p>An index helps the database find rows faster — like the index at the back of a book. Without an index, the database reads every row in the table (a "full table scan").</p>
+    <div class="callout callout-warn">
+      <strong>Index best practices:</strong> Index columns used frequently in <code>WHERE</code>, <code>JOIN ON</code>, and <code>ORDER BY</code>. Use composite indexes for multi-column filters. Avoid indexing low-cardinality columns (e.g. gender) unless part of a larger strategy. Indexes improve reads but slow down inserts and updates.
+    </div>
+    <pre><code class="sql">-- Create an index to speed up order lookups by date and customer
+CREATE INDEX idx_orders_date_customer
+ON orders (order_date, customer_id);
+
+-- Check the execution plan to confirm index is being used
+EXPLAIN SELECT customer_id, SUM(amount)
+FROM orders
+WHERE order_date >= '2026-01-01'
+GROUP BY customer_id;</code><span class="lang-label">SQL</span></pre>
+
+    <h3>5.14 Partitioning Large Tables</h3>
+    <p>Partitioning splits a large table into smaller physical segments while it remains logically one table. Queries that filter by the partition column only scan the relevant segment.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Strategy</th><th>When to Use</th><th>Example</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Date partitioning</strong></td><td>Large tables queried by time period</td><td>Orders table partitioned by month</td></tr>
+          <tr><td><strong>Region partitioning</strong></td><td>Queries frequently filter by geography</td><td>Sales table partitioned by country</td></tr>
+          <tr><td><strong>Hash partitioning</strong></td><td>Even distribution across partitions is needed</td><td>Customer records distributed by customer_id hash</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>5.15 Query Plan Analysis</h3>
+    <p>A query plan shows exactly how the database executes your query. Always check the <em>actual</em> execution plan, not just the estimated one.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Bottleneck</th><th>What It Means</th><th>Fix</th></tr></thead>
+        <tbody>
+          <tr><td>Full table scan</td><td>Database reads every row</td><td>Add a useful index; filter earlier</td></tr>
+          <tr><td>Expensive join</td><td>Join processes too many rows</td><td>Filter before joining; index join columns</td></tr>
+          <tr><td>Sort operation</td><td>ORDER BY or GROUP BY is costly</td><td>Index sort columns; reduce rows before sorting</td></tr>
+          <tr><td>Repeated subquery</td><td>Subquery runs once per outer row</td><td>Rewrite as JOIN or CTE</td></tr>
+          <tr><td>Outdated statistics</td><td>Optimizer makes poor row estimates</td><td>Run UPDATE STATISTICS or ANALYZE</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="back-top"><a href="#top">↑ Back to top</a></div>
+  </div>
+
+  <!-- ══ SECTION 6 ══ -->
+  <div class="section-card" id="sec6">
+    <div class="section-header">
+      <div class="section-icon" style="background:#fdf4ff">📊</div>
+      <div>
+        <div class="section-num">Section 6</div>
+        <h2>Share Data Through Visualization</h2>
+      </div>
+    </div>
+
+    <h3>6.1 Choosing the Right Chart</h3>
+    <p>The chart type should be driven by your data and the question you are answering — not personal preference or habit.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Goal</th><th>Best Chart Type</th><th>Example</th></tr></thead>
+        <tbody>
+          <tr><td>Compare categories</td><td>Bar chart (horizontal if many labels)</td><td>Revenue by product category</td></tr>
+          <tr><td>Show trend over time</td><td>Line chart</td><td>Monthly revenue for 12 months</td></tr>
+          <tr><td>Show proportions</td><td>Pie or donut (use sparingly — max 4-5 slices)</td><td>Market share by segment</td></tr>
+          <tr><td>Show distribution</td><td>Histogram or box plot</td><td>Customer age or order value distribution</td></tr>
+          <tr><td>Show correlation</td><td>Scatter plot</td><td>Advertising spend vs. sales revenue</td></tr>
+          <tr><td>Show two metrics side-by-side</td><td>Combo/dual-axis chart</td><td>Revenue (bars) and profit margin % (line)</td></tr>
+          <tr><td>Show part-to-whole across categories</td><td>Stacked bar chart</td><td>Sales by region, broken down by product type</td></tr>
+          <tr><td>Show progress to a target</td><td>Gauge, bullet chart, or KPI card</td><td>Monthly target achieved: 87%</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>6.2 Dashboard and Storytelling Best Practices</h3>
+    <ol>
+      <li><strong>Start with the business question</strong> — every chart should answer part of it</li>
+      <li><strong>Put the most important KPI at the top</strong> — follow a logical reading flow</li>
+      <li><strong>Use clear titles</strong> that explain the insight, not just the chart type (e.g. "Revenue Declining in Q2" not "Revenue by Quarter")</li>
+      <li><strong>Include filters and slicers</strong> for time period, region, product, or segment</li>
+      <li><strong>Limit color use</strong> — use color purposefully to highlight key values, not decoratively</li>
+      <li><strong>End with a recommendation</strong> or proposed next action</li>
+    </ol>
+    <div class="callout callout-tip">
+      <strong>Example dashboard narrative:</strong> "Revenue declined in March primarily because return rates in the London region increased by 22%. The next action is to investigate the product category with the highest return rate and review delivery or quality processes."
+    </div>
+    <div class="back-top"><a href="#top">↑ Back to top</a></div>
+  </div>
+
+  <!-- ══ SECTION 7 ══ -->
+  <div class="section-card" id="sec7">
+    <div class="section-header">
+      <div class="section-icon" style="background:#f0fdf4">🔬</div>
+      <div>
+        <div class="section-num">Section 7</div>
+        <h2>Data Analysis with R Programming</h2>
+      </div>
+    </div>
+    <p>R is widely used for statistical analysis, data manipulation, and visualization. The tidyverse collection of packages (dplyr, ggplot2, tidyr) is the standard toolset for data analysts using R.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Concept</th><th>Meaning</th><th>Example</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Vector</strong></td><td>One-dimensional collection of values of the same type</td><td><code>c(10, 20, 30)</code> — numeric vector</td></tr>
+          <tr><td><strong>Data frame</strong></td><td>Table-like structure with columns of different types</td><td><code>data.frame(name=c("A","B"), age=c(25,30))</code></td></tr>
+          <tr><td><strong>Function</strong></td><td>Reusable block of code</td><td><code>mean(x)</code>, <code>sum(x)</code>, <code>nrow(df)</code></td></tr>
+          <tr><td><strong>Package</strong></td><td>Collection of functions for a specific task</td><td><code>library(dplyr)</code> for data manipulation</td></tr>
+          <tr><td><strong>Pipe operator</strong></td><td>Chains operations left to right</td><td><code>df |&gt; filter(city=="London") |&gt; summarise(avg=mean(amount))</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <pre><code class="r"># Basic data analysis in R
+sales <- data.frame(
+  customer = c("Amina","John","Sara"),
+  amount = c(120, 200, 80, 300),
+  city = c("London","Manchester","London","London")
+)
+
+mean(sales$amount)   # average order value
+median(sales$amount) # middle value
+sum(sales$amount)    # total revenue
+
+# Filter and summarize with dplyr
+library(dplyr)
+sales |>
+  filter(city == "London") |>
+  summarise(total = sum(amount), avg = mean(amount), count = n())</code><span class="lang-label">R</span></pre>
+    <div class="back-top"><a href="#top">↑ Back to top</a></div>
+  </div>
+
+  <!-- ══ SECTION 8 ══ -->
+  <div class="section-card" id="sec8">
+    <div class="section-header">
+      <div class="section-icon" style="background:#fff7ed">🏆</div>
+      <div>
+        <div class="section-num">Section 8</div>
+        <h2>Google Data Analytics Capstone</h2>
+      </div>
+    </div>
+    <p>The capstone project proves you can complete the full analytics process — from raw data to business recommendation. It is the centrepiece of your portfolio.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Phase</th><th>Your Task</th><th>Deliverable</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Ask</strong></td><td>Define a clear business question for your stakeholder</td><td>Written problem statement</td></tr>
+          <tr><td><strong>Prepare</strong></td><td>Choose reliable data and document sources</td><td>Data sources list with provenance notes</td></tr>
+          <tr><td><strong>Process</strong></td><td>Clean: duplicates, nulls, inconsistencies, invalid values</td><td>Cleaned dataset + changelog</td></tr>
+          <tr><td><strong>Analyze</strong></td><td>Use SQL, R, Python, or spreadsheets to find patterns</td><td>Query files or notebook with findings</td></tr>
+          <tr><td><strong>Share</strong></td><td>Build charts, a dashboard, and written insights</td><td>Tableau/Power BI dashboard or report</td></tr>
+          <tr><td><strong>Act</strong></td><td>Provide recommendations with business value</td><td>Slide deck or written case study</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout callout-info">
+      <strong>Portfolio example project:</strong> Analyze 12 months of online sales data to identify top-performing products, high-value customer segments, return patterns by region, and monthly revenue trends. Present in a Tableau dashboard with a 1-page written case study explaining the business implications.
+    </div>
+    <div class="back-top"><a href="#top">↑ Back to top</a></div>
+  </div>
+
+  <!-- ══ SECTION 9 ══ -->
+  <div class="section-card" id="sec9">
+    <div class="section-header">
+      <div class="section-icon" style="background:#fef9c3">💼</div>
+      <div>
+        <div class="section-num">Section 9</div>
+        <h2>Career and Job Preparation</h2>
+      </div>
+    </div>
+
+    <h3>9.1 CV and Portfolio Tips</h3>
+    <ul>
+      <li>Lead with <strong>tools and business impact</strong>, not just tasks performed</li>
+      <li>Quantify achievements: "Reduced report generation time by 40% using SQL automation"</li>
+      <li>Use business-focused project titles: "Sales Performance Analysis" not "SQL Project 1"</li>
+      <li>Include links to your GitHub or Tableau Public portfolio</li>
+      <li>Portfolio projects should show: the problem, data used, cleaning steps, analysis, key insight, and recommendation</li>
+    </ul>
+
+    <h3>9.2 Interview Preparation Framework</h3>
+    <p>Use this structure to explain any project in an interview:</p>
+    <div class="callout callout-info">
+      <strong>Project explanation structure:</strong> 1) Problem/business question → 2) Data source and size → 3) Cleaning steps taken → 4) Analysis method → 5) Key insight found → 6) Recommendation made → 7) Business outcome or impact
+    </div>
+
+    <p><strong>For SQL questions:</strong> Always explain your logic aloud before writing the query. Say "I would join the orders table to the customers table on customer_id, then group by customer to get total spend."</p>
+    <p><strong>For data cleaning questions:</strong> Mention your process — validation, duplicates, missing values, inconsistencies, and documentation.</p>
+    <p><strong>For visualization questions:</strong> Explain why you chose that chart type and what decision it supports.</p>
+    <div class="back-top"><a href="#top">↑ Back to top</a></div>
+  </div>
+
+  <!-- ══ APPENDIX A ══ -->
+  <div class="section-card" id="appA">
+    <div class="section-header">
+      <div class="section-icon" style="background:#f5f3ff">🎯</div>
+      <div>
+        <div class="section-num">Appendix A</div>
+        <h2>Intermediate SQL Interview Questions</h2>
+      </div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-header">Window Functions vs GROUP BY — when do you use each?</div>
+      <div class="q-test"><strong>Tests:</strong> Advanced SQL knowledge, analytics mindset, reporting awareness</div>
+      <div class="q-body">Use <code>GROUP BY</code> when you only need one summarized row per group. Use window functions when you need the calculation but still want to keep every individual row. For example: <code>GROUP BY</code> can show one average salary per department. A window function can show each employee and their department average on the same row.</div>
+    </div>
+    <pre><code class="sql">SELECT name, department, salary,
+       AVG(salary) OVER (PARTITION BY department) AS dept_avg_salary
+FROM employees;</code><span class="lang-label">SQL</span></pre>
+
+    <div class="q-card">
+      <div class="q-header">CTE vs Subquery — which is faster?</div>
+      <div class="q-test"><strong>Tests:</strong> Query optimization knowledge, execution plan understanding</div>
+      <div class="q-body">There is no universal winner. Performance depends on the database optimizer. CTEs are typically easier to read and maintain. Non-correlated subqueries may run once. Correlated subqueries can run once per outer row. Always check the actual execution plan with <code>EXPLAIN</code>.</div>
+    </div>
+    <pre><code class="sql">WITH high_value AS (
+  SELECT customer_id, SUM(amount) AS total_spent
+  FROM orders
+  GROUP BY customer_id
+)
+SELECT c.name, hv.total_spent
+FROM high_value hv
+JOIN customers c ON hv.customer_id = c.customer_id
+WHERE hv.total_spent > 200;</code><span class="lang-label">SQL</span></pre>
+
+    <div class="q-card">
+      <div class="q-header">How do you design indexes for a 1TB fact table?</div>
+      <div class="q-test"><strong>Tests:</strong> Database design, performance tuning, production awareness</div>
+      <div class="q-body">Study the most common WHERE, JOIN, and ORDER BY patterns. Create composite indexes for frequent multi-column filters (e.g. <code>order_date, customer_id</code>). Consider covering indexes. Avoid indexing every column. Monitor usage, update statistics, and test before production.</div>
+    </div>
+    <pre><code class="sql">-- Support this common query pattern with a composite index
+SELECT customer_id, SUM(amount)
+FROM fact_orders
+WHERE order_date >= '2026-01-01'
+GROUP BY customer_id;
+-- Suggested index: (order_date, customer_id)</code><span class="lang-label">SQL</span></pre>
+
+    <div class="q-card">
+      <div class="q-header">How do you pivot sales data without PIVOT syntax?</div>
+      <div class="q-test"><strong>Tests:</strong> SQL creativity, CASE usage, data transformation</div>
+      <div class="q-body">Use conditional aggregation — <code>SUM</code> with <code>CASE</code>. This works across all major databases and is flexible when <code>PIVOT</code> syntax is unavailable or database-specific.</div>
+    </div>
+    <pre><code class="sql">SELECT customer_id,
+       SUM(CASE WHEN month = 'Jan' THEN sales ELSE 0 END) AS Jan,
+       SUM(CASE WHEN month = 'Feb' THEN sales ELSE 0 END) AS Feb,
+       SUM(CASE WHEN month = 'Mar' THEN sales ELSE 0 END) AS Mar
+FROM monthly_sales
+GROUP BY customer_id;</code><span class="lang-label">SQL</span></pre>
+
+    <div class="q-card">
+      <div class="q-header">How do you query an employee-manager hierarchy?</div>
+      <div class="q-test"><strong>Tests:</strong> Recursive CTE knowledge, complex data retrieval</div>
+      <div class="q-body">Use a recursive CTE. The base case selects top-level managers (where manager_id IS NULL). The recursive step joins employees back to the CTE until the full hierarchy is built.</div>
+    </div>
+    <pre><code class="sql">WITH RECURSIVE hierarchy AS (
+  SELECT employee_id, name, manager_id, 1 AS level
+  FROM employees WHERE manager_id IS NULL
+  UNION ALL
+  SELECT e.employee_id, e.name, e.manager_id, h.level + 1
+  FROM employees e
+  JOIN hierarchy h ON e.manager_id = h.employee_id
+)
+SELECT level, name FROM hierarchy ORDER BY level;</code><span class="lang-label">SQL</span></pre>
+
+    <div class="q-card">
+      <div class="q-header">When should you use MERGE instead of INSERT/UPDATE?</div>
+      <div class="q-test"><strong>Tests:</strong> Advanced DML, data warehouse patterns</div>
+      <div class="q-body">Use MERGE for upsert operations — update existing records, insert new ones, in a single atomic statement. Common in data warehouse loads and slowly changing dimension patterns.</div>
+    </div>
+    <pre><code class="sql">MERGE INTO customers t
+USING new_customers s ON t.customer_id = s.customer_id
+WHEN MATCHED THEN UPDATE SET city = s.city
+WHEN NOT MATCHED THEN INSERT (customer_id, name, city)
+  VALUES (s.customer_id, s.name, s.city);</code><span class="lang-label">SQL</span></pre>
+
+    <div class="q-card">
+      <div class="q-header">How do you handle NULLs in GROUP BY and aggregations?</div>
+      <div class="q-test"><strong>Tests:</strong> NULL handling, data quality awareness</div>
+      <div class="q-body"><code>COUNT(column)</code> ignores NULLs; <code>COUNT(*)</code> counts all rows. <code>SUM</code> and <code>AVG</code> skip NULLs. NULLs group together in GROUP BY. Use <code>COALESCE</code> to replace NULLs with meaningful defaults.</div>
+    </div>
+    <pre><code class="sql">SELECT COALESCE(department, 'Unknown') AS dept_name,
+       COUNT(*) AS employee_count,
+       AVG(COALESCE(salary, 0)) AS avg_salary
+FROM employees
+GROUP BY COALESCE(department, 'Unknown');</code><span class="lang-label">SQL</span></pre>
+
+    <div class="back-top"><a href="#top">↑ Back to top</a></div>
+  </div>
+
+  <!-- ══ APPENDIX B ══ -->
+  <div class="section-card" id="appB">
+    <div class="section-header">
+      <div class="section-icon" style="background:#eff6ff">📘</div>
+      <div>
+        <div class="section-num">Appendix B</div>
+        <h2>Core SQL Interview Questions</h2>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Question</th><th>Answer and Example</th></tr></thead>
+        <tbody>
+          <tr><td>What is a primary key?</td><td>A column that uniquely identifies each row. <em>Example: customer_id in customers — no two customers share the same ID.</em></td></tr>
+          <tr><td>What is a foreign key?</td><td>A column that references another table's primary key. <em>Example: orders.customer_id links to customers.customer_id.</em></td></tr>
+          <tr><td>WHERE vs HAVING?</td><td>WHERE filters rows before grouping. HAVING filters groups after aggregation. <em>Example: WHERE amount > 100 then HAVING SUM(amount) > 1000.</em></td></tr>
+          <tr><td>What is normalization?</td><td>Organizing data to reduce redundancy. <em>Example: store customer details once in the customers table, not in every order row.</em></td></tr>
+          <tr><td>What is denormalization?</td><td>Adding redundancy to improve read speed. <em>Example: storing customer_city in a sales reporting table to avoid joins.</em></td></tr>
+          <tr><td>What is an index?</td><td>A structure that speeds up row lookups. <em>Example: an index on customer_id makes joins between orders and customers faster.</em></td></tr>
+          <tr><td>INNER JOIN vs LEFT JOIN?</td><td>INNER JOIN returns only matching rows. LEFT JOIN returns all left-table rows plus matches. <em>Example: all customers including those with no orders.</em></td></tr>
+          <tr><td>How do you find duplicates?</td><td><code>GROUP BY email HAVING COUNT(*) &gt; 1</code></td></tr>
+          <tr><td>How do you remove duplicates?</td><td>Use <code>DISTINCT</code> for simple cases, or <code>ROW_NUMBER()</code> in a CTE to keep one chosen record.</td></tr>
+          <tr><td>What is a subquery?</td><td>A query nested inside another query. <em>Example: customers whose ID appears in orders with amount > £1000.</em></td></tr>
+          <tr><td>What is a window function?</td><td>Calculates across related rows without collapsing them. <em>Example: ROW_NUMBER(), SUM() OVER(PARTITION BY customer_id).</em></td></tr>
+          <tr><td>DELETE vs TRUNCATE vs DROP?</td><td>DELETE removes selected rows (can be rolled back). TRUNCATE removes all rows quickly. DROP removes the table structure itself.</td></tr>
+          <tr><td>What is a view?</td><td>A saved query treated as a virtual table. <em>Example: a view called monthly_revenue_summary.</em></td></tr>
+          <tr><td>Second highest salary?</td><td><code>SELECT salary FROM (SELECT salary, DENSE_RANK() OVER(ORDER BY salary DESC) AS rnk FROM employees) x WHERE rnk = 2</code></td></tr>
+          <tr><td>What is a schema?</td><td>A logical namespace for database objects. <em>Example: finance.orders and hr.employees in separate schemas.</em></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="back-top"><a href="#top">↑ Back to top</a></div>
+  </div>
+
+  <!-- ══ APPENDIX C ══ -->
+  <div class="section-card" id="appC">
+    <div class="section-header">
+      <div class="section-icon" style="background:#f0fdf4">📗</div>
+      <div>
+        <div class="section-num">Appendix C</div>
+        <h2>Excel / Spreadsheet Interview Questions</h2>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Question</th><th>Answer and Example</th></tr></thead>
+        <tbody>
+          <tr><td>What is VLOOKUP?</td><td>Looks for a value in the first column of a range and returns a related value from another column. <em>Example: =VLOOKUP(A2, Customers!A:B, 2, FALSE) — finds customer name by ID.</em></td></tr>
+          <tr><td>VLOOKUP vs XLOOKUP?</td><td>XLOOKUP is more flexible — can search left/right, handles errors gracefully, no column number required. Preferred in modern Excel.</td></tr>
+          <tr><td>What is a Pivot Table?</td><td>Summarizes data interactively. <em>Example: total sales by region and product category.</em></td></tr>
+          <tr><td>What is Conditional Formatting?</td><td>Formats cells based on rules. <em>Example: highlight cells where sales are below target in red.</em></td></tr>
+          <tr><td>IF function?</td><td>Returns one result if true, another if false. <em>Example: =IF(B2>1000,"High","Low").</em></td></tr>
+          <tr><td>COUNT vs COUNTA vs COUNTIF?</td><td>COUNT counts numbers only. COUNTA counts all non-empty cells. COUNTIF counts cells matching a condition.</td></tr>
+          <tr><td>What is Data Validation?</td><td>Restricts what can be entered in a cell. <em>Example: allow only dates in 2026, or a dropdown of valid regions.</em></td></tr>
+          <tr><td>What is Goal Seek?</td><td>Finds the input value needed to reach a target output. <em>Example: what price do we need to hit £10,000 revenue?</em></td></tr>
+          <tr><td>What is a slicer?</td><td>A visual filter for pivot tables and dashboards. <em>Example: filter a dashboard by region or time period.</em></td></tr>
+          <tr><td>Absolute vs relative references?</td><td>$A$1 stays fixed when copied. A1 changes relative to the destination cell.</td></tr>
+          <tr><td>What is Power Query?</td><td>A tool for importing, cleaning, transforming, and combining data before analysis. Keeps transformation steps repeatable.</td></tr>
+          <tr><td>What is Flash Fill?</td><td>Detects a pattern and fills values automatically. <em>Example: extract first names from a full name column.</em></td></tr>
+          <tr><td>Named range?</td><td>A label applied to a cell range for use in formulas. <em>Example: naming A2:A100 as "SalesAmount".</em></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="back-top"><a href="#top">↑ Back to top</a></div>
+  </div>
+
+  <!-- ══ APPENDIX D ══ -->
+  <div class="section-card" id="appD">
+    <div class="section-header">
+      <div class="section-icon" style="background:#fdf4ff">📙</div>
+      <div>
+        <div class="section-num">Appendix D</div>
+        <h2>Statistics and Probability Interview Questions</h2>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Question</th><th>Answer and Example</th></tr></thead>
+        <tbody>
+          <tr><td>Mean</td><td>The average. Sum all values, divide by count. <em>Example: values 10, 20, 30 → mean = 20.</em></td></tr>
+          <tr><td>Median</td><td>The middle value after sorting. Resistant to outliers. <em>Example: 5, 10, 100 → median = 10.</em></td></tr>
+          <tr><td>Mode</td><td>The most frequently occurring value. <em>Example: 2, 2, 3, 4 → mode = 2.</em></td></tr>
+          <tr><td>Standard deviation</td><td>Measures spread around the mean. High SD = values are spread out. <em>Example: consistent delivery times have low SD; unreliable ones have high SD.</em></td></tr>
+          <tr><td>Variance</td><td>The average squared deviation from the mean. Variance = SD². Harder to interpret directly due to squared units.</td></tr>
+          <tr><td>Correlation</td><td>Measures strength and direction of a linear relationship (-1 to +1). <em>Example: ad spend and sales often have positive correlation.</em></td></tr>
+          <tr><td>p-value</td><td>Probability of observing results as extreme as the sample if the null hypothesis is true. Low p-value (e.g. &lt;0.05) suggests the result is statistically significant.</td></tr>
+          <tr><td>Null hypothesis</td><td>The default assumption of no effect. <em>Example: "This campaign did not change conversion rate."</em></td></tr>
+          <tr><td>Confidence interval</td><td>A range that likely contains the true value. <em>Example: average delivery time = 3.2 days, 95% CI: 3.0–3.4 days.</em></td></tr>
+          <tr><td>Skewness</td><td>Measures distribution asymmetry. Right-skewed = long tail on the right. <em>Example: income data is usually right-skewed.</em></td></tr>
+          <tr><td>Outlier</td><td>A value far from most others. Can distort the mean. <em>Example: one order of £50,000 when most are under £500.</em></td></tr>
+          <tr><td>Normal distribution</td><td>Symmetric bell-shaped curve where most values cluster near the mean. ~68% within 1 SD; ~95% within 2 SD.</td></tr>
+          <tr><td>Central Limit Theorem</td><td>With enough samples, the distribution of sample means approaches normal — even if original data is not normally distributed. Foundation of many statistical tests.</td></tr>
+          <tr><td>Kurtosis</td><td>Measures heaviness of tails. High kurtosis = more extreme outliers than a normal distribution.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="back-top"><a href="#top">↑ Back to top</a></div>
+  </div>
+
+  <!-- Footer -->
+  <div style="text-align:center; padding: 32px 0; color: var(--text-muted); font-size:13px; border-top: 1px solid var(--border); margin-top: 16px;">
+    <strong>Data Analytics Knowledge System</strong> · Enhanced Learning, Revision &amp; Interview Reference<br>
+    Covers SQL · Excel · Data Cleaning · Visualization · Statistics · Career Preparation
+  </div>
+
+</main>
+</div>
+
+<script>
+// Highlight active sidebar link on scroll
+const sections = document.querySelectorAll('[id]');
+const navLinks = document.querySelectorAll('.sidebar-nav a[href^="#"]');
+window.addEventListener('scroll', () => {
+  let current = '';
+  sections.forEach(sec => {
+    if (window.scrollY >= sec.offsetTop - 120) current = sec.id;
+  });
+  navLinks.forEach(a => {
+    a.style.color = '';
+    a.style.borderLeftColor = '';
+    a.style.background = '';
+    if (a.getAttribute('href') === '#' + current) {
+      a.style.color = 'var(--primary)';
+      a.style.borderLeftColor = 'var(--primary)';
+      a.style.background = '#eff6ff';
+    }
+  });
+});
+</script>
+ <div class="footer">
+      Built as a data analysis portfolio project by Jeewan Gurung.
+    </div>
+
+</body>
+</html>
